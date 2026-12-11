@@ -126,4 +126,19 @@ public class BufferTerminalTests
         // Assert
         Assert.True(ready);
     }
+
+    [Fact]
+    public async Task PauseAsync_AFrameOfTheAnimation_TellsThatTheScreenIsReady()
+    {
+        // Arrange
+        var terminal = new BufferTerminal(10, 3);
+        bool ready = false;
+        terminal.ScreenReady += () => ready = true;
+
+        // Act
+        await terminal.PauseAsync(1);
+
+        // Assert
+        Assert.True(ready);
+    }
 }
