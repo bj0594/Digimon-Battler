@@ -85,7 +85,12 @@ public class BufferTerminal : ITerminal
         waiting.SetResult(key);
     }
 
-    public Task PauseAsync(int milliseconds) => throw new NotImplementedException();
+    // A pause in an animation: the frame so far is shown, then the game waits a moment.
+    public Task PauseAsync(int milliseconds)
+    {
+        ScreenReady?.Invoke();
+        return Task.Delay(milliseconds);
+    }
 
     // The text on one line, without the spaces at the end.
     public string Line(int top)
