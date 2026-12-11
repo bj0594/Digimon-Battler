@@ -28,4 +28,17 @@ public class CsvReaderTests
         Assert.Equal(590, digimon.CurrentHp);
         Assert.Equal(77, digimon.CurrentSp);
     }
+
+    [Fact]
+    public void ParseDigimon_AttributeThunder_BecomesElectric()
+    {
+        // Arrange
+        string[] lines = [DigimonHeader, "34,Elecmon,Rookie,Data,Thunder,4,1,1050,90,95,79,91,82"];
+
+        // Act
+        Digimon digimon = Assert.Single(CsvReader.ParseDigimon(lines));
+
+        // Assert
+        Assert.Equal("Electric", digimon.Attribute);
+    }
 }
