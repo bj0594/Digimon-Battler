@@ -1,14 +1,16 @@
+using DigimonBattler.Io;
+
 public static partial class BattleView
 {
     private const int InfoColumnWidth = 36;
 
 
     // Displays information about both Digimon.
-    public static void ShowInfoScreen(
+    public static async Task ShowInfoScreenAsync(
         Digimon player,
         Digimon opponent)
     {
-        Console.Clear();
+        Terminal.Clear();
 
         DrawHeader();
 
@@ -74,7 +76,7 @@ public static partial class BattleView
         DrawBottomBorder();
 
         // Ignore all keys except ESC.
-        while (Console.ReadKey(true).Key != ConsoleKey.Escape)
+        while ((await Terminal.ReadKeyAsync()).Key != ConsoleKey.Escape)
         {
         }
     }

@@ -1,3 +1,5 @@
+using DigimonBattler.Io;
+
 public static partial class BattleView
 {
     private static readonly string[] VictoryTitle =
@@ -22,41 +24,41 @@ public static partial class BattleView
 
 
     // Displays the victory screen.
-    public static bool ShowVictoryScreen()
+    public static async Task<bool> ShowVictoryScreenAsync()
     {
-        return ShowEndScreen(VictoryTitle);
+        return await ShowEndScreenAsync(VictoryTitle);
     }
 
 
     // Displays the defeat screen.
-    public static bool ShowDefeatScreen()
+    public static async Task<bool> ShowDefeatScreenAsync()
     {
-        return ShowEndScreen(DefeatTitle);
+        return await ShowEndScreenAsync(DefeatTitle);
     }
 
 
     // Displays an end-of-battle screen and waits for the player's choice.
-    private static bool ShowEndScreen(
+    private static async Task<bool> ShowEndScreenAsync(
         string[] title)
     {
-        Console.Clear();
+        Terminal.Clear();
 
-        Console.WriteLine();
-        Console.WriteLine();
+        Terminal.WriteLine();
+        Terminal.WriteLine();
 
         foreach (string line in title)
         {
-            Console.WriteLine(line);
+            Terminal.WriteLine(line);
         }
 
-        Console.WriteLine();
-        Console.WriteLine();
+        Terminal.WriteLine();
+        Terminal.WriteLine();
 
-        Console.WriteLine(
+        Terminal.WriteLine(
             "                 Press ENTER to try again"
         );
 
-        Console.WriteLine(
+        Terminal.WriteLine(
             "                 Press ESC to quit"
         );
 
@@ -64,7 +66,7 @@ public static partial class BattleView
         while (true)
         {
             ConsoleKey key =
-                Console.ReadKey(true).Key;
+                (await Terminal.ReadKeyAsync()).Key;
 
             if (key == ConsoleKey.Enter)
             {
@@ -73,7 +75,7 @@ public static partial class BattleView
 
             if (key == ConsoleKey.Escape)
             {
-                Console.Clear();
+                Terminal.Clear();
                 return false;
             }
         }

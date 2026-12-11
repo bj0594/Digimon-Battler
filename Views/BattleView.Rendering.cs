@@ -1,3 +1,5 @@
+using DigimonBattler.Io;
+
 public static partial class BattleView
 {
     private const int InnerWidth = 72;
@@ -35,7 +37,7 @@ public static partial class BattleView
         int round,
         int selectedAction = 0)
     {
-        Console.Clear();
+        Terminal.Clear();
 
         DrawHeader();
         DrawCombatants(player, opponent);
@@ -72,13 +74,13 @@ public static partial class BattleView
 
 
     // Displays the result of the most recent attack.
-    public static void ShowBattleResult(
+    public static async Task ShowBattleResultAsync(
         Digimon player,
         Digimon opponent,
         int round,
         string battleLog)
     {
-        Console.Clear();
+        Terminal.Clear();
 
         DrawHeader();
         DrawCombatants(player, opponent);
@@ -97,7 +99,7 @@ public static partial class BattleView
         DrawBottomBorder();
 
         // Wait until ENTER is pressed.
-        while (Console.ReadKey(true).Key != ConsoleKey.Enter)
+        while ((await Terminal.ReadKeyAsync()).Key != ConsoleKey.Enter)
         {
         }
     }
@@ -113,7 +115,7 @@ public static partial class BattleView
         int selected,
         int page)
     {
-        Console.Clear();
+        Terminal.Clear();
 
         DrawHeader();
         DrawCombatants(player, opponent);
@@ -271,7 +273,7 @@ public static partial class BattleView
 
 
     // Displays a short blinking animation on the damaged Digimon.
-    public static void ShowDamageAnimation(
+    public static async Task ShowDamageAnimationAsync(
         Digimon player,
         Digimon opponent,
         Digimon damagedDigimon,
@@ -282,7 +284,7 @@ public static partial class BattleView
 
         for (int frame = 0; frame < frames; frame++)
         {
-            Console.Clear();
+            Terminal.Clear();
 
             DrawHeader();
 
@@ -301,7 +303,7 @@ public static partial class BattleView
 
             DrawBottomBorder();
 
-            Thread.Sleep(frameDelay);
+            await Terminal.PauseAsync(frameDelay);
         }
     }
 
@@ -361,7 +363,7 @@ public static partial class BattleView
                 new string(' ', padding) + text;
         }
 
-        Console.WriteLine(
+        Terminal.WriteLine(
             $"║{text.PadRight(InnerWidth)}║"
         );
 
@@ -372,7 +374,7 @@ public static partial class BattleView
     // Draws the top border of the battle box.
     private static void DrawTopBorder()
     {
-        Console.WriteLine(
+        Terminal.WriteLine(
             $"╔{new string('═', InnerWidth)}╗"
         );
 
@@ -384,7 +386,7 @@ public static partial class BattleView
     // Draws a horizontal separator.
     private static void DrawSeparator()
     {
-        Console.WriteLine(
+        Terminal.WriteLine(
             $"╠{new string('═', InnerWidth)}╣"
         );
     }
@@ -398,7 +400,7 @@ public static partial class BattleView
             WriteRow("");
         }
 
-        Console.WriteLine(
+        Terminal.WriteLine(
             $"╚{new string('═', InnerWidth)}╝"
         );
     }

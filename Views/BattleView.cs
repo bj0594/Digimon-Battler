@@ -1,3 +1,5 @@
+using DigimonBattler.Io;
+
 public static partial class BattleView
 {
     // Remembers the last selected Move between rounds.
@@ -13,7 +15,7 @@ public static partial class BattleView
 
 
     // Lets the player choose an Attribute.
-    public static string ChooseAttribute(
+    public static async Task<string> ChooseAttributeAsync(
         List<Digimon> digimonList)
     {
         // Get all unique Attributes from the dataset.
@@ -27,7 +29,7 @@ public static partial class BattleView
 
         while (true)
         {
-            Console.Clear();
+            Terminal.Clear();
 
             DrawHeader();
 
@@ -51,7 +53,7 @@ public static partial class BattleView
             WriteRow("Use ARROW KEYS and press ENTER", true);
             DrawBottomBorder();
 
-            switch (Console.ReadKey(true).Key)
+            switch ((await Terminal.ReadKeyAsync()).Key)
             {
                 case ConsoleKey.UpArrow:
 
@@ -86,7 +88,7 @@ public static partial class BattleView
 
 
     // Lets the player choose their own Digimon.
-    public static Digimon ChooseDigimon(
+    public static async Task<Digimon> ChooseDigimonAsync(
         List<Digimon> digimonList,
         string selectedAttribute)
     {
@@ -110,7 +112,7 @@ public static partial class BattleView
 
         while (true)
         {
-            Console.Clear();
+            Terminal.Clear();
 
             DrawHeader();
 
@@ -161,7 +163,7 @@ public static partial class BattleView
             WriteRow("Use ARROW KEYS and press ENTER", true);
             DrawBottomBorder();
 
-            switch (Console.ReadKey(true).Key)
+            switch ((await Terminal.ReadKeyAsync()).Key)
             {
                 case ConsoleKey.UpArrow:
 
@@ -204,7 +206,7 @@ public static partial class BattleView
 
 
     // Lets the player choose an opponent.
-    public static Digimon ChooseOpponent(
+    public static async Task<Digimon> ChooseOpponentAsync(
         List<Digimon> digimonList,
         Digimon player)
     {
@@ -226,7 +228,7 @@ public static partial class BattleView
 
         while (true)
         {
-            Console.Clear();
+            Terminal.Clear();
 
             DrawHeader();
 
@@ -278,7 +280,7 @@ public static partial class BattleView
             WriteRow("Use ARROW KEYS and press ENTER", true);
             DrawBottomBorder();
 
-            switch (Console.ReadKey(true).Key)
+            switch ((await Terminal.ReadKeyAsync()).Key)
             {
                 case ConsoleKey.UpArrow:
 
@@ -321,13 +323,13 @@ public static partial class BattleView
 
 
     // Lets the player confirm the selected Digimon and opponent.
-    public static bool ConfirmBattle(
+    public static async Task<bool> ConfirmBattleAsync(
         Digimon player,
         Digimon opponent)
     {
         while (true)
         {
-            Console.Clear();
+            Terminal.Clear();
 
             DrawHeader();
 
@@ -358,7 +360,7 @@ public static partial class BattleView
 
             DrawBottomBorder();
 
-            switch (Console.ReadKey(true).Key)
+            switch ((await Terminal.ReadKeyAsync()).Key)
             {
                 case ConsoleKey.Enter:
 
@@ -374,7 +376,7 @@ public static partial class BattleView
 
 
     // Handles navigation through the main battle menu.
-    public static (Move? Move, bool Fled) ChooseMove(
+    public static async Task<(Move? Move, bool Fled)> ChooseMoveAsync(
         List<Move> moves,
         Digimon digimon,
         Digimon player,
@@ -392,7 +394,7 @@ public static partial class BattleView
         // After the first round, open directly in the Move menu.
         if (startInAttack)
         {
-            Move? move = ChooseAttack(
+            Move? move = await ChooseAttackAsync(
                 moves,
                 digimon,
                 player,
@@ -420,7 +422,7 @@ public static partial class BattleView
                 selected
             );
 
-            switch (Console.ReadKey(true).Key)
+            switch ((await Terminal.ReadKeyAsync()).Key)
             {
                 case ConsoleKey.UpArrow:
 
@@ -451,7 +453,7 @@ public static partial class BattleView
                     // ATTACK
                     if (selected == 0)
                     {
-                        Move? move = ChooseAttack(
+                        Move? move = await ChooseAttackAsync(
                             moves,
                             digimon,
                             player,
@@ -469,7 +471,7 @@ public static partial class BattleView
                     // INFO
                     else if (selected == 1)
                     {
-                        ShowInfoScreen(
+                        await ShowInfoScreenAsync(
                             player,
                             opponent
                         );
@@ -499,7 +501,7 @@ public static partial class BattleView
 
 
     // Handles navigation through the available Moves.
-    private static Move? ChooseAttack(
+    private static async Task<Move?> ChooseAttackAsync(
         List<Move> moves,
         Digimon digimon,
         Digimon player,
@@ -526,7 +528,7 @@ public static partial class BattleView
                 page
             );
 
-            switch (Console.ReadKey(true).Key)
+            switch ((await Terminal.ReadKeyAsync()).Key)
             {
                 case ConsoleKey.UpArrow:
 
