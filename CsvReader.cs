@@ -45,14 +45,8 @@ public static class CsvReader
 
 
     // Makes Moves from the lines of the CSV file. The first line has the column names.
-    public static List<Move> ParseMoves(IEnumerable<string> lines) => throw new NotImplementedException();
-
-
-    // Reads Move data from the CSV file.
-    public static List<Move> ReadMoves(string filePath)
+    public static List<Move> ParseMoves(IEnumerable<string> lines)
     {
-        string[] lines = File.ReadAllLines(filePath);
-
         List<Move> moveList = new();
 
         // Skip the first line because it contains the column names.
@@ -74,5 +68,12 @@ public static class CsvReader
         }
 
         return moveList;
+    }
+
+
+    // Reads Move data from the CSV file.
+    public static List<Move> ReadMoves(string filePath)
+    {
+        return ParseMoves(File.ReadAllLines(filePath));
     }
 }
