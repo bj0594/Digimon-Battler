@@ -5,12 +5,15 @@ namespace DigimonBattler.Io;
 public class BufferTerminal : ITerminal
 {
     private readonly char[,] _characters;
+    private readonly Queue<ConsoleKeyInfo> _keys = new();
+    private TaskCompletionSource<ConsoleKeyInfo>? _waiting;
 
     public BufferTerminal(int width, int height)
     {
         Width = width;
         Height = height;
         _characters = new char[height, width];
+        Fill();
     }
 
     public int Width { get; }
@@ -21,19 +24,95 @@ public class BufferTerminal : ITerminal
     // Raised when the game waits for a key or pauses: then the screen is ready to be shown.
     public event Action? ScreenReady;
 
-    public void Write(string text) => throw new NotImplementedException();
+    public void Write(string text)
+    {
+        foreach (char character in text)
+        {
+            if (CursorLeft >= Width)
+            {
+                NewLine();
+            }
 
-    public void WriteLine(string text) => throw new NotImplementedException();
+            if (CursorTop >= Height)
+            {
+                return;
+            }
 
-    public void WriteLine() => throw new NotImplementedException();
+            _characters[CursorTop, CursorLeft] = character;
+            CursorLeft++;
+        }
+    }
 
-    public void Clear() => throw new NotImplementedException();
+    public void WriteLine(string text)
+    {
+        Write(text);
+        NewLine();
+    }
 
-    public Task<ConsoleKeyInfo> ReadKeyAsync() => throw new NotImplementedException();
+    public void WriteLine() => WriteLine("");
 
-    public void Press(ConsoleKeyInfo key) => throw new NotImplementedException();
+    public void Clear()
+    {
+        Fill();
+        CursorLeft = 0;
+        CursorTop = 0;
+    }
+
+    public Task<ConsoleKeyInfo> ReadKeyAsync()
+    {
+        if (_keys.Count > 0)
+        {
+            return Task.FromResult(_keys.Dequeue());
+        }
+
+        _waiting = new TaskCompletionSource<ConsoleKeyInfo>();
+        ScreenReady?.Invoke();
+        return _waiting.Task;
+    }
+
+    // A key from the keyboard in the browser. It goes to the game if it waits for one,
+    // and otherwise waits in line until the game asks.
+    public void Press(ConsoleKeyInfo key)
+    {
+        if (_waiting is null)
+        {
+            _keys.Enqueue(key);
+            return;
+        }
+
+        TaskCompletionSource<ConsoleKeyInfo> waiting = _waiting;
+        _waiting = null;
+        waiting.SetResult(key);
+    }
 
     public Task PauseAsync(int milliseconds) => throw new NotImplementedException();
 
-    public string Line(int top) => throw new NotImplementedException();
+    // The text on one line, without the spaces at the end.
+    public string Line(int top)
+    {
+        char[] characters = new char[Width];
+        for (int left = 0; left < Width; left++)
+        {
+            characters[left] = _characters[top, left];
+        }
+
+        return new string(characters).TrimEnd();
+    }
+
+    private void Fill()
+    {
+        for (int top = 0; top < Height; top++)
+        {
+            for (int left = 0; left < Width; left++)
+            {
+                _characters[top, left] = ' ';
+            }
+        }
+    }
+
+    private void NewLine()
+    {
+        CursorLeft = 0;
+        CursorTop++;
+    }
 }
