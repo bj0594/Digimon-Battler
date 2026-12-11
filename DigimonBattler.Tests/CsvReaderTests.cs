@@ -41,4 +41,26 @@ public class CsvReaderTests
         // Assert
         Assert.Equal("Electric", digimon.Attribute);
     }
+
+    [Fact]
+    public void ParseMoves_OneLineAfterTheHeader_GivesTheMove()
+    {
+        // Arrange
+        string[] lines =
+        [
+            "Move,SP Cost,Type,Power,Attribute,Inheritable,Description",
+            "Wolkenapalm I,3,Physical,65,Fire,Yes,\"Physical attack, 65 Fire damage to one foe. 95% accuracy.\"",
+        ];
+
+        // Act
+        Move move = Assert.Single(CsvReader.ParseMoves(lines));
+
+        // Assert
+        Assert.Equal("Wolkenapalm I", move.Name);
+        Assert.Equal(3, move.SpCost);
+        Assert.Equal("Physical", move.Type);
+        Assert.Equal(65, move.Power);
+        Assert.Equal("Fire", move.Attribute);
+        Assert.True(move.Inheritable);
+    }
 }
