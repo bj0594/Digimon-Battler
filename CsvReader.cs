@@ -1,5 +1,9 @@
 public static class CsvReader
 {
+    // Makes Digimon from the lines of the CSV file. The first line has the column names.
+    public static List<Digimon> ParseDigimon(IEnumerable<string> lines) => throw new NotImplementedException();
+
+
     // Reads Digimon data from the CSV file.
     public static List<Digimon> ReadDigimon(string filePath)
     {
