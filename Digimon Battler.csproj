@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -6,6 +6,11 @@
     <RootNamespace>Digimon_Battler</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- The test projects and the web project are in folders inside this one, and build on their own. -->
+  <PropertyGroup>
+    <DefaultItemExcludes>$(DefaultItemExcludes);DigimonBattler.Tests/**;DigimonBattler.Web/**;DigimonBattler.Web.Tests/**</DefaultItemExcludes>
   </PropertyGroup>
 
 </Project>
