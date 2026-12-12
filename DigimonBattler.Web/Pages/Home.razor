@@ -1,3 +1,39 @@
 @page "/"
 
-@* The live demo: the game in a terminal on the page. The test for it comes first. *@
+<TerminalView Terminal="_terminal" />
+
+@code {
+    // Wide and tall enough for the battle box, with some room to spare.
+    private readonly BufferTerminal _terminal = new(80, 30);
+
+    protected override void OnInitialized()
+    {
+        List<Digimon> digimonList = CsvReader.ParseDigimon(DataLines("DigiDB_digimonlist.csv"));
+        List<Move> moveList = CsvReader.ParseMoves(DataLines("DigiDB_movelist.csv"));
+
+        Terminal.Current = _terminal;
+        _ = RunAsync(digimonList, moveList);
+    }
+
+    // In the browser there is nowhere to quit to, so the game starts again.
+    private static async Task RunAsync(List<Digimon> digimonList, List<Move> moveList)
+    {
+        while (true)
+        {
+            await DigimonBattlerApp.RunAsync(digimonList, moveList);
+        }
+    }
+
+    // The lines of a CSV file that is built into the page (see DigimonBattler.Web.csproj).
+    private static List<string> DataLines(string fileName)
+    {
+        using Stream stream = typeof(Home).Assembly.GetManifestResourceStream(fileName)!;
+        using var reader = new StreamReader(stream);
+
+        return reader.ReadToEnd()
+            .Split('\n')
+            .Select(line => line.TrimEnd('\r'))
+            .Where(line => line.Length > 0)
+            .ToList();
+    }
+}
