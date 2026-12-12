@@ -2,6 +2,8 @@
 
 A small terminal-based Digimon battle game made with C# and .NET.
 
+Live demo in the browser: https://bj0594.github.io/Digimon-Battler/
+
 ## About
 
 This project uses the DigiDB Digimon and Move datasets from CSV files.
@@ -16,7 +18,7 @@ battle.
 
 ## How it works
 
-The program starts by reading both CSV files with `CsvReader`.
+The program starts by reading both CSV files with `CsvReader`. `ReadDigimon` and `ReadMoves` read the files, and `ParseDigimon` and `ParseMoves` turn the lines into objects.
 
 The CSV rows are mapped to two models:
 
@@ -57,24 +59,42 @@ Data/
 ├── DigiDB_digimonlist.csv
 └── DigiDB_movelist.csv
 
-Battle.cs
-BattleView.cs
-BattleView.EndScreens.cs
-BattleView.Info.cs
-BattleView.Rendering.cs
+Io/
+├── BrowserKeys.cs
+├── BufferTerminal.cs
+├── ITerminal.cs
+├── SystemTerminal.cs
+└── Terminal.cs
+
+Models/
+├── Battle.cs
+├── Digimon.cs
+└── Move.cs
+
+Views/
+├── BattleView.cs
+├── BattleView.EndScreens.cs
+├── BattleView.Info.cs
+└── BattleView.Rendering.cs
+
 CsvReader.cs
-Digimon.cs
-Move.cs
+DigimonBattlerApp.cs
 Program.cs
+
+DigimonBattler.Tests/       xUnit tests
+DigimonBattler.Web/         the live demo (Blazor WebAssembly)
+DigimonBattler.Web.Tests/   bUnit tests for the live demo
 ```
 
 The main responsibilities are:
 
-- `Program.cs` — controls the application and battle loop.
+- `Program.cs` — reads the CSV files and starts the game in the terminal.
+- `DigimonBattlerApp.cs` — controls the game and battle loop.
 - `CsvReader.cs` — reads and maps the CSV files.
 - `Digimon.cs` / `Move.cs` — data models.
 - `Battle.cs` — battle and damage logic.
 - `BattleView*.cs` — menus, input and terminal presentation.
+- `Io/` — the terminal the game writes to (see Live demo in the browser).
 
 ## Program flow
 
@@ -110,10 +130,36 @@ The project demonstrates several ways of working with the CSV dataset:
 - `Distinct()` removes duplicate Attributes.
 - `Any()` checks whether matching data exists.
 
+## Live demo in the browser
+
+The same game runs in the browser at https://bj0594.github.io/Digimon-Battler/, published by `.github/workflows/pages.yml` on every push.
+
+A browser has no console, and it cannot stop and wait for a key the way `Console.ReadKey` does. The game therefore writes to `Terminal` instead of `Console`:
+
+- `ITerminal` has what the game needs from a terminal. Reading a key is async (`ReadKeyAsync`), and so is the pause in the hit animation (`PauseAsync`).
+- In the terminal, `Program.cs` sets `Terminal.Current` to `SystemTerminal`, which is the real console.
+- In the browser, the page sets it to `BufferTerminal`, which keeps the screen in memory. `TerminalView` shows it, and sends the keys from the keyboard to it through `BrowserKeys`.
+
+`DigimonBattler.Web` does not copy the game. Its project file includes the same source files as the terminal application, except `Program.cs` and `SystemTerminal`. The two CSV files are built into the page, since a browser cannot read files from disk. On a touch screen, the page shows buttons for the arrow keys, `Enter` and `Esc`.
+
+## Testing
+
+```bash
+dotnet test DigimonBattler.slnx
+```
+
+`DigimonBattler.Tests` tests the CSV parsing, the screen in memory, the keys from the browser, and the game started against a `BufferTerminal`. `DigimonBattler.Web.Tests` tests the page with bUnit.
+
 ## Running the project
 
 Make sure the CSV files are inside the `Data` folder and run:
 
 ```bash
-dotnet run
+dotnet run --project "Digimon Battler.csproj"
+```
+
+To run the live demo locally:
+
+```bash
+dotnet run --project DigimonBattler.Web
 ```
