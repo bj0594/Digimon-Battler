@@ -1,4 +1,6 @@
 <Solution>
   <Project Path="Digimon Battler.csproj" />
   <Project Path="DigimonBattler.Tests/DigimonBattler.Tests.csproj" />
+  <Project Path="DigimonBattler.Web/DigimonBattler.Web.csproj" />
+  <Project Path="DigimonBattler.Web.Tests/DigimonBattler.Web.Tests.csproj" />
 </Solution>

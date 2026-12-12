@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+    <RootNamespace>DigimonBattler.Web</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.10" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.10" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- The game itself, from the folders above: the same code that runs in the terminal.
+       Program.cs and SystemTerminal stay out, since they use the real console. -->
+  <ItemGroup>
+    <Compile Include="..\Models\**\*.cs;..\Views\**\*.cs;..\CsvReader.cs;..\DigimonBattlerApp.cs" />
+    <Compile Include="..\Io\**\*.cs" Exclude="..\Io\SystemTerminal.cs" />
+  </ItemGroup>
+
+  <!-- A browser cannot read files from disk, so the two CSV files are built into the page. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\Data\*.csv" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>
