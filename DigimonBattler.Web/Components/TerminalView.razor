@@ -1,6 +1,68 @@
-@* Shows a BufferTerminal, and sends the keys to it. The tests for it come first. *@
+@implements IDisposable
+
+<div class="terminal" tabindex="0" @onkeydown="OnKeyDown">
+    <div class="screen">
+        @for (int top = 0; top < UsedLines(); top++)
+        {
+            <div class="line">@Terminal.Line(top)</div>
+        }
+    </div>
+</div>
+
+@* On a phone there are no arrow keys, so the keys the game uses are buttons here. They only show on a touch screen. *@
+<div class="touch">
+    <div class="touch-keys">
+        @foreach ((string name, string label) in TouchKeys)
+        {
+            <button type="button" data-key="@name" @onclick="() => Send(name)">@label</button>
+        }
+    </div>
+</div>
 
 @code {
     [Parameter, EditorRequired]
     public BufferTerminal Terminal { get; set; } = default!;
+
+    private static readonly (string Name, string Label)[] TouchKeys =
+    [
+        ("ArrowUp", "↑"),
+        ("ArrowDown", "↓"),
+        ("ArrowLeft", "←"),
+        ("ArrowRight", "→"),
+        ("Enter", "Enter"),
+        ("Escape", "Esc"),
+    ];
+
+    // The game says when the screen is ready (it waits for a key, or pauses in an animation),
+    // and then the screen is shown again.
+    protected override void OnInitialized() => Terminal.ScreenReady += Refresh;
+
+    private void Refresh() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Terminal.ScreenReady -= Refresh;
+
+    // The lines down to the last one with something on it, so the empty rows below are not shown.
+    private int UsedLines()
+    {
+        for (int top = Terminal.Height - 1; top >= 0; top--)
+        {
+            if (Terminal.Line(top).Length > 0)
+            {
+                return top + 1;
+            }
+        }
+
+        return 0;
+    }
+
+    private void OnKeyDown(KeyboardEventArgs e) => Send(e.Key);
+
+    private void Send(string key)
+    {
+        ConsoleKeyInfo? consoleKey = BrowserKeys.FromBrowser(key);
+        if (consoleKey is not null)
+        {
+            Terminal.Press(consoleKey.Value);
+        }
+    }
 }
