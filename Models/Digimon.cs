@@ -1,9 +1,9 @@
 public class Digimon
 {
     // Properties to hold the Digimon's basic information
-    public string Name { get; set; }
-    public string Stage { get; set; }
-    public string Attribute { get; set; }
+    public string Name { get; set; } = "";
+    public string Stage { get; set; } = "";
+    public string Attribute { get; set; } = "";
 
     // Properties to hold the Digimon's stats
     public int MaxHp { get; set; }
